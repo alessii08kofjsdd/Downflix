@@ -1,742 +1,1217 @@
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080808">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="DOWNFLIX: film, anime, meme, musica, gaming e doppiaggi. Tutto il tuo intrattenimento in un unico posto.">
 <title>DOWNFLIX</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 :root {
-    --bg: #080808;
-    --panel: #141414;
-    --panel2: #202020;
+    --bg: #0a0a0a;
+    --panel: #151515;
+    --panel2: #1f1f1f;
+    --line: rgba(255,255,255,.09);
     --text: #fff;
-    --muted: #aaa;
+    --muted: #a3a3a3;
     --accent: #e50914;
+    --accent2: #ff3b3b;
     --radius: 8px;
+    --pad: 4vw;
+    --ease: cubic-bezier(.2,.8,.2,1);
+    --display: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-html { scroll-behavior: smooth; scroll-padding-top: 85px; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 
 body {
     background: var(--bg);
     color: var(--text);
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: Inter, "Segoe UI", Arial, Helvetica, sans-serif;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
 }
 
-button, input { font: inherit; }
-button { cursor: pointer; }
+body.locked { overflow: hidden; }
 
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+
+::selection { background: var(--accent); color: #fff; }
+
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ---------- INTRO ---------- */
+.intro {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: grid;
+    place-items: center;
+    background: #000;
+    animation: introOut .5s ease 1.9s forwards;
+    cursor: pointer;
+}
+
+.intro img {
+    width: min(420px, 70vw);
+    animation: introLogo 2s var(--ease) both;
+    filter: drop-shadow(0 0 0 rgba(229,9,20,0));
+}
+
+@keyframes introLogo {
+    0%   { opacity: 0; transform: scale(.7); letter-spacing: 0; }
+    35%  { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 40px rgba(229,9,20,.75)); }
+    80%  { opacity: 1; transform: scale(1.04); filter: drop-shadow(0 0 18px rgba(229,9,20,.4)); }
+    100% { opacity: 0; transform: scale(1.6); filter: drop-shadow(0 0 60px rgba(229,9,20,.9)); }
+}
+
+@keyframes introOut { to { opacity: 0; visibility: hidden; } }
+
+/* ---------- NAVBAR ---------- */
 .navbar {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 72px;
-    padding: 0 4%;
+    inset: 0 0 auto;
+    height: 70px;
+    padding: 0 var(--pad);
     display: flex;
     align-items: center;
-    gap: 30px;
+    gap: 34px;
     z-index: 1000;
-    background: linear-gradient(to bottom, rgba(0,0,0,.9), transparent);
-    transition: background .25s;
+    background: linear-gradient(to bottom, rgba(0,0,0,.85) 10%, transparent);
+    transition: background .35s, box-shadow .35s, backdrop-filter .35s;
 }
 
-.navbar.scrolled { background: #080808; }
+.navbar.scrolled {
+    background: rgba(10,10,10,.82);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow: 0 1px 0 var(--line);
+}
 
 .logo {
-    color: var(--accent);
-    font-size: 29px;
-    font-weight: 1000;
-    letter-spacing: -1.5px;
+    display: flex;
+    align-items: center;
     cursor: pointer;
-    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform .25s var(--ease), filter .25s;
 }
 
-.nav-links {
-    display: flex;
-    gap: 19px;
-    align-items: center;
-}
+.logo img { height: 28px; width: auto; display: block; }
+.logo:hover { transform: scale(1.04); filter: drop-shadow(0 0 12px rgba(229,9,20,.6)); }
+
+.nav-links { display: flex; gap: 22px; align-items: center; }
 
 .nav-links a {
-    color: #ddd;
-    font-size: 13px;
+    position: relative;
+    color: #d6d6d6;
+    font-size: 14px;
+    font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
+    transition: color .2s;
+    padding: 6px 0;
 }
 
-.nav-links a:hover { color: var(--accent); }
-
-.search {
-    margin-left: auto;
-    position: relative;
+.nav-links a::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform .25s var(--ease);
 }
+
+.nav-links a:hover { color: #fff; }
+.nav-links a.active { color: #fff; font-weight: 700; }
+.nav-links a.active::after { transform: scaleX(1); }
+
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+
+.search { position: relative; }
 
 .search input {
-    width: 210px;
-    padding: 10px 13px 10px 35px;
-    background: rgba(0,0,0,.7);
-    border: 1px solid #555;
-    border-radius: 5px;
+    width: 230px;
+    padding: 10px 40px 10px 38px;
+    background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 999px;
     color: white;
     outline: none;
+    font-size: 14px;
+    transition: border-color .2s, background .2s, width .3s var(--ease);
 }
 
-.search input:focus { border-color: white; }
+.search input::-webkit-search-cancel-button { filter: invert(1); cursor: pointer; }
+.search input:focus { border-color: #fff; background: rgba(0,0,0,.85); width: 280px; }
 
 .search-icon {
     position: absolute;
-    left: 12px;
-    top: 9px;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
     color: #bbb;
     pointer-events: none;
 }
 
+.search kbd {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font: 600 11px Inter, sans-serif;
+    color: #888;
+    border: 1px solid #444;
+    border-radius: 4px;
+    padding: 1px 6px;
+    pointer-events: none;
+    transition: opacity .2s;
+}
+
+.search input:focus + kbd, .search input:not(:placeholder-shown) + kbd { opacity: 0; }
+
+.avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    background: linear-gradient(135deg, var(--accent), #7a0008);
+    box-shadow: 0 0 0 0 rgba(229,9,20,.6);
+    transition: box-shadow .25s;
+    flex-shrink: 0;
+}
+
+.avatar:hover { box-shadow: 0 0 0 3px rgba(229,9,20,.35); }
+
+/* ---------- HERO ---------- */
 .hero {
-    min-height: 620px;
-    height: 85vh;
-    max-height: 900px;
     position: relative;
+    height: 92vh;
+    min-height: 600px;
+    max-height: 960px;
     display: flex;
     align-items: center;
-    padding: 100px 5% 60px;
+    padding: 90px var(--pad) 120px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.hero-bg { position: absolute; inset: 0; z-index: -2; background: #000; }
+
+.hero-layer {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center 30%;
+    opacity: 0;
+    transform: scale(1.12);
+    transition: opacity 1.2s ease, transform 14s linear;
+}
+
+.hero-layer.show { opacity: 1; transform: scale(1.02); }
+
+.hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+
+.hero-video.show { opacity: 1; }
+
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background:
-        linear-gradient(90deg, #080808 0%, rgba(8,8,8,.8) 30%, rgba(8,8,8,.15) 75%, #080808 100%),
-        linear-gradient(0deg, #080808 0%, transparent 40%),
-        url("covers/1.jpg") center/cover no-repeat;
+        linear-gradient(90deg, rgba(10,10,10,.95) 0%, rgba(10,10,10,.75) 28%, rgba(10,10,10,.1) 62%, rgba(10,10,10,.35) 100%),
+        linear-gradient(0deg, var(--bg) 0%, rgba(10,10,10,.6) 14%, transparent 42%),
+        radial-gradient(ellipse at 20% 50%, rgba(229,9,20,.12), transparent 60%);
 }
 
 .hero-content {
-    max-width: 570px;
-    position: relative;
-    z-index: 1;
+    max-width: 600px;
+    transition: opacity .35s ease, transform .35s var(--ease);
 }
 
+.hero-content.swap { opacity: 0; transform: translateY(14px); }
+
 .hero-kicker {
-    color: #ddd;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #eee;
     text-transform: uppercase;
     letter-spacing: 4px;
     font-size: 12px;
-    font-weight: bold;
-    margin-bottom: 15px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.hero-kicker .d-mark {
+    width: 22px;
+    height: 22px;
+    background: url("favicon.png") center/contain no-repeat;
 }
 
 .hero h1 {
-    font-size: clamp(40px, 6vw, 76px);
-    line-height: 1.02;
-    margin-bottom: 20px;
-    text-shadow: 0 3px 20px #000;
-}
-
-.hero-description {
-    color: #ddd;
-    font-size: 16px;
-    line-height: 1.7;
-    margin-bottom: 25px;
-    text-shadow: 0 2px 8px #000;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(54px, 8vw, 116px);
+    line-height: .92;
+    letter-spacing: 1px;
+    margin-bottom: 18px;
+    text-shadow: 0 4px 30px rgba(0,0,0,.6);
 }
 
 .hero-meta {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
-    color: #ccc;
-    font-size: 13px;
-    margin-bottom: 17px;
+    color: #ddd;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 16px;
 }
 
-.meta-badge {
-    border: 1px solid #777;
-    padding: 3px 6px;
+.top-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+}
+
+.top-pill b {
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+    padding: 4px 5px;
     border-radius: 3px;
+    letter-spacing: .5px;
+}
+
+.new-text { color: #46d369; font-weight: 700; }
+
+.meta-badge {
+    border: 1px solid rgba(255,255,255,.45);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.hero-description {
+    color: #e6e6e6;
+    font-size: 17px;
+    line-height: 1.6;
+    margin-bottom: 26px;
+    text-shadow: 0 2px 10px rgba(0,0,0,.8);
+    max-width: 520px;
 }
 
 .hero-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
 
 .btn {
-    border: none;
-    border-radius: 5px;
-    padding: 13px 22px;
-    font-weight: bold;
-    font-size: 15px;
+    border-radius: 6px;
+    padding: 12px 24px;
+    font-weight: 700;
+    font-size: 16px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
-    transition: transform .2s, background .2s;
+    gap: 10px;
+    transition: transform .2s var(--ease), background .2s, box-shadow .2s;
+    white-space: nowrap;
 }
 
-.btn:hover { transform: scale(1.04); }
+.btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+.btn:active { transform: scale(.97); }
 
-.btn-play { background: white; color: black; }
-.btn-play:hover { background: #ddd; }
+.btn-play { background: #fff; color: #000; }
+.btn-play:hover { background: rgba(255,255,255,.82); }
 
-.btn-info { background: rgba(100,100,100,.8); color: white; }
-.btn-info:hover { background: rgba(100,100,100,1); }
+.btn-info { background: rgba(109,109,110,.7); color: #fff; backdrop-filter: blur(6px); }
+.btn-info:hover { background: rgba(109,109,110,.45); }
 
-.ad-section { padding: 18px 4% 25px; text-align: center; }
-.ad-label { font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
-.ad-box { min-height: 167px; display: flex; align-items: center; justify-content: center; }
-.ad-box iframe { display: block; max-width: 100%; border: 0; }
+.btn-ghost {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.2);
+    color: #fff;
+    font-size: 14px;
+    padding: 10px 16px;
+}
+
+.btn-ghost:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.4); }
+.btn-ghost.on { border-color: var(--accent); background: rgba(229,9,20,.15); }
+
+.btn-round {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,.55);
+    background: rgba(30,30,30,.55);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    backdrop-filter: blur(6px);
+    transition: border-color .2s, background .2s, transform .2s var(--ease);
+}
+
+.btn-round:hover { border-color: #fff; background: rgba(60,60,60,.7); transform: scale(1.06); }
+.btn-round svg { width: 20px; height: 20px; }
+
+.hero-side {
+    position: absolute;
+    right: 0;
+    bottom: 150px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.hero-side .rating {
+    background: rgba(51,51,51,.6);
+    border-left: 3px solid #dcdcdc;
+    padding: 8px 40px 8px 12px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.hero-dots {
+    position: absolute;
+    left: var(--pad);
+    bottom: 104px;
+    display: flex;
+    gap: 8px;
+}
+
+.hero-dot {
+    width: 26px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255,255,255,.3);
+    overflow: hidden;
+    position: relative;
+    transition: width .3s var(--ease);
+}
+
+.hero-dot.active { width: 46px; }
+
+.hero-dot.active::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    transform-origin: left;
+    animation: dotFill var(--hero-time, 12s) linear forwards;
+}
+
+.hero.paused .hero-dot.active::after { animation-play-state: paused; }
+
+@keyframes dotFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------- WELCOME / AD / CHIPS ---------- */
+.content { position: relative; margin-top: -90px; z-index: 2; }
 
 .welcome {
-    margin: 10px 4% 25px;
-    padding: 22px 25px;
-    background: linear-gradient(110deg, #211010, #111 65%);
-    border-left: 4px solid var(--accent);
-    border-radius: 4px;
+    margin: 0 var(--pad) 22px;
+    padding: 22px 26px;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(229,9,20,.28), transparent 55%),
+        linear-gradient(110deg, #1a0d0e, #121212 70%);
+    border: 1px solid rgba(229,9,20,.25);
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
 }
 
-.welcome h2 { font-size: 20px; margin-bottom: 6px; }
-.welcome p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.welcome h2 { font-size: 21px; margin-bottom: 6px; font-weight: 800; }
+.welcome p { color: var(--muted); font-size: 14px; line-height: 1.5; }
 
-.welcome-tag {
+.welcome-stats { display: flex; gap: 10px; flex-shrink: 0; }
+
+.stat {
+    background: rgba(0,0,0,.35);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 16px;
+    text-align: center;
+    min-width: 92px;
+}
+
+.stat b { display: block; font-family: var(--display); font-size: 30px; font-weight: 400; line-height: 1; color: #fff; }
+.stat span { font-size: 10px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; }
+.stat.red b { color: var(--accent2); }
+
+.category-bar {
+    display: flex;
+    gap: 9px;
+    margin: 0 var(--pad) 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px 0 6px;
+}
+
+.category-bar::-webkit-scrollbar { display: none; }
+
+.category-chip {
+    padding: 9px 16px;
+    background: rgba(255,255,255,.05);
+    color: #ddd;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background .2s, border-color .2s, transform .2s var(--ease);
+}
+
+.category-chip:hover { background: rgba(255,255,255,.12); transform: translateY(-1px); }
+
+.category-chip.active {
     background: var(--accent);
-    padding: 8px 12px;
-    border-radius: 4px;
-    font-size: 11px;
-    font-weight: bold;
+    border-color: var(--accent);
+    color: white;
+    box-shadow: 0 6px 20px rgba(229,9,20,.35);
+}
+
+.ad-section { padding: 26px var(--pad) 10px; }
+
+.ad-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.ad-label { font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 2px; }
+.ad-box { min-height: 167px; display: flex; align-items: center; justify-content: center; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.ad-box iframe { display: block; max-width: 100%; border: 0; }
+
+/* ---------- ROWS ---------- */
+.row { padding: 14px 0 6px; }
+
+.row-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 0 var(--pad);
+    margin-bottom: 4px;
+}
+
+.row-title { font-size: 21px; font-weight: 800; letter-spacing: -.2px; }
+.row-subtitle { color: #777; font-size: 13px; }
+
+.row-head .see-all {
+    color: #54b9c5;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity .25s, transform .25s var(--ease);
     white-space: nowrap;
 }
 
-section.catalog-section { padding: 18px 4% 20px; }
-
-.section-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 13px;
-}
-
-.section-title { font-size: 22px; font-weight: 750; }
-.section-subtitle { color: #777; font-size: 12px; margin-top: 5px; }
+.row:hover .see-all { opacity: 1; transform: none; }
 
 .slider-wrapper { position: relative; }
 
 .slider {
     display: flex;
-    gap: 13px;
+    gap: 10px;
     overflow-x: auto;
-    scroll-behavior: smooth;
     scrollbar-width: none;
-    padding: 6px 2px 17px;
+    padding: 18px var(--pad) 26px;
+    scroll-padding: 0 var(--pad);
     cursor: grab;
+    scroll-behavior: smooth;
 }
 
+.slider.dragging { cursor: grabbing; scroll-behavior: auto; }
+.slider.dragging * { pointer-events: none; }
 .slider::-webkit-scrollbar { display: none; }
 
+.slider-btn {
+    position: absolute;
+    top: 18px;
+    bottom: 26px;
+    width: calc(var(--pad) - 4px);
+    min-width: 34px;
+    background: rgba(10,10,10,.6);
+    color: white;
+    font-size: 40px;
+    z-index: 20;
+    opacity: 0;
+    transition: opacity .2s, background .2s, font-size .2s;
+}
+
+.slider-wrapper:hover .slider-btn { opacity: 1; }
+.slider-btn:hover { background: rgba(10,10,10,.85); font-size: 50px; }
+.slider-left { left: 0; border-radius: 0 6px 6px 0; }
+.slider-right { right: 0; border-radius: 6px 0 0 6px; }
+.slider-btn.off { opacity: 0 !important; pointer-events: none; }
+
+/* ---------- CARD ---------- */
 .card {
-    flex: 0 0 220px;
-    min-width: 0;
+    flex: 0 0 clamp(190px, 17vw, 270px);
     position: relative;
     border-radius: var(--radius);
-    overflow: hidden;
     background: var(--panel);
     cursor: pointer;
-    transition: transform .22s, box-shadow .22s;
-    isolation: isolate;
+    transition: transform .3s var(--ease), box-shadow .3s, z-index 0s .3s;
+    z-index: 1;
+    outline: none;
 }
 
-.card:hover {
-    transform: scale(1.045);
-    z-index: 5;
-    box-shadow: 0 10px 35px rgba(0,0,0,.55);
+.card:hover, .card:focus-visible {
+    transform: scale(1.12) translateY(-6px);
+    z-index: 15;
+    transition: transform .3s var(--ease) .12s, box-shadow .3s .12s, z-index 0s;
+    box-shadow: 0 18px 45px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.08);
 }
 
-.card img {
-    display: block;
-    width: 100%;
+.slider .card:first-child:hover { transform-origin: left center; }
+.slider .card:last-child:hover { transform-origin: right center; }
+
+.thumb {
+    position: relative;
     aspect-ratio: 16 / 9;
-    object-fit: cover;
-    background: #202020;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: linear-gradient(135deg, #2a0b0d, #151515);
 }
+
+.thumb img, .thumb video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.thumb img { transition: transform .5s var(--ease); }
+.card:hover .thumb img { transform: scale(1.04); }
+
+.thumb video { opacity: 0; transition: opacity .5s; }
+.thumb video.show { opacity: 1; }
+
+.thumb .no-cover-title {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-items: center;
+    padding: 12px;
+    text-align: center;
+    font-family: var(--display);
+    font-size: 28px;
+    line-height: 1;
+}
+
+.thumb.no-cover img { display: none; }
+.thumb.no-cover .no-cover-title { display: grid; }
+
+.thumb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 55%, rgba(0,0,0,.85));
+    pointer-events: none;
+}
+
+.thumb-title {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 9px;
+    z-index: 2;
+    font-weight: 800;
+    font-size: 14px;
+    line-height: 1.2;
+    text-shadow: 0 2px 8px #000;
+    transition: opacity .25s;
+}
+
+.card-badge {
+    position: absolute;
+    top: 0;
+    left: 10px;
+    z-index: 3;
+    background: var(--accent);
+    border-radius: 0 0 4px 4px;
+    padding: 5px 7px 4px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    box-shadow: 0 4px 12px rgba(229,9,20,.4);
+}
+
+.card-badge.dub { background: linear-gradient(135deg, #ff9f1c, #ff5e00); box-shadow: 0 4px 12px rgba(255,120,0,.4); }
+
+.d-corner {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    width: 16px;
+    height: 16px;
+    z-index: 2;
+    background: url("favicon.png") center/contain no-repeat;
+    opacity: .95;
+}
+
+.card-badge ~ .d-corner { display: none; }
+
+.card-progress {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 5px;
+    height: 3px;
+    background: rgba(255,255,255,.3);
+    border-radius: 2px;
+    z-index: 3;
+    overflow: hidden;
+}
+
+.card-progress span { display: block; height: 100%; background: var(--accent); }
 
 .card-info {
     position: absolute;
     inset: auto 0 0;
-    padding: 35px 11px 11px;
-    background: linear-gradient(transparent, rgba(0,0,0,.96));
+    z-index: 4;
+    padding: 24px 10px 8px;
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: linear-gradient(transparent, rgba(0,0,0,.78) 38%, rgba(0,0,0,.95));
     opacity: 0;
-    transition: opacity .2s;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity .2s, transform .25s var(--ease), visibility 0s .25s;
 }
 
-.card:hover .card-info { opacity: 1; }
-
-.card-title {
-    font-size: 13px;
-    font-weight: bold;
-    line-height: 1.4;
+.card:hover .card-info, .card:focus-visible .card-info {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity .25s .15s, transform .3s var(--ease) .15s, visibility 0s .15s;
 }
 
-.card-category { color: #bbb; font-size: 10px; margin-top: 5px; }
+.card:hover .thumb-title, .card:focus-visible .thumb-title,
+.card:hover .card-progress, .card:focus-visible .card-progress { opacity: 0; }
 
-.card-badge {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    background: var(--accent);
-    border-radius: 3px;
-    padding: 4px 6px;
-    font-size: 9px;
-    font-weight: bold;
-    text-transform: uppercase;
+.card-info-title { font-weight: 800; font-size: 13px; line-height: 1.2; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.card-actions { display: flex; gap: 6px; margin-bottom: 7px; }
+.card-actions .grow { flex: 1; }
+
+.mini {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,.5);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: rgba(30,30,30,.6);
+    transition: border-color .2s, background .2s, transform .2s var(--ease);
 }
 
-.slider-btn {
-    position: absolute;
-    top: 0;
-    bottom: 17px;
-    width: 43px;
-    border: none;
-    background: rgba(0,0,0,.72);
-    color: white;
-    font-size: 35px;
-    z-index: 10;
-    opacity: 0;
-    transition: opacity .2s, background .2s;
-}
+.mini svg { width: 15px; height: 15px; }
+.mini:hover { border-color: #fff; transform: scale(1.08); }
+.mini.play { background: #fff; border-color: #fff; color: #000; }
+.mini.play:hover { background: #ddd; }
+.mini.on { border-color: var(--accent); background: rgba(229,9,20,.25); }
 
-.slider-wrapper:hover .slider-btn { opacity: 1; }
-.slider-btn:hover { background: rgba(0,0,0,.95); }
-.slider-left { left: 0; }
-.slider-right { right: 0; }
+.card-meta { display: none; }
+.card-meta .new-text { font-size: 11px; }
+.card-tags { color: #ccc; font-size: 11px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-tags span + span::before { content: "•"; color: #666; margin: 0 5px; }
 
-.category-bar {
+/* Top 10 */
+.top-item {
+    flex: 0 0 auto;
     display: flex;
-    flex-wrap: wrap;
-    gap: 9px;
-    margin: 15px 4% 5px;
+    align-items: center;
+    position: relative;
 }
 
-.category-chip {
-    padding: 9px 15px;
-    background: #1b1b1b;
-    color: #ddd;
-    border: 1px solid #333;
-    border-radius: 22px;
-    font-size: 12px;
-    transition: .2s;
+.rank {
+    font-family: var(--display);
+    font-size: clamp(130px, 13vw, 190px);
+    line-height: .8;
+    color: var(--bg);
+    -webkit-text-stroke: 3px #595959;
+    paint-order: stroke fill;
+    margin-right: -22px;
+    letter-spacing: -8px;
+    user-select: none;
+    transition: -webkit-text-stroke-color .3s;
+    position: relative;
+    z-index: 0;
+    transform: translateY(8px);
 }
 
-.category-chip:hover,
-.category-chip.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: white;
-}
+.top-item:hover .rank { -webkit-text-stroke-color: var(--accent); }
+.top-item .card { flex-basis: clamp(170px, 15vw, 230px); }
 
-.search-results {
-    display: none;
-    padding: 35px 4%;
-}
-
-.search-results h2 { margin-bottom: 18px; }
+/* ---------- SEARCH RESULTS ---------- */
+.search-results { display: none; padding: 110px var(--pad) 40px; min-height: 70vh; }
+.search-results h2 { margin-bottom: 6px; font-size: 26px; font-weight: 800; }
+.results-count { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
 
 .results-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: 15px;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 70px 12px;
+    padding-bottom: 90px;
 }
 
 .results-grid .card { width: 100%; }
 
-.empty-results {
-    color: #aaa;
-    padding: 35px 0;
-    line-height: 1.6;
-}
+.empty-results { color: #aaa; padding: 50px 0; text-align: center; line-height: 1.6; font-size: 16px; }
+.empty-results b { display: block; font-size: 52px; margin-bottom: 8px; }
 
+/* ---------- MODAL ---------- */
 .modal {
-    display: none;
     position: fixed;
     inset: 0;
     z-index: 2000;
-    padding: 20px;
-    background: rgba(0,0,0,.88);
-    align-items: center;
+    padding: 34px 16px;
+    background: rgba(0,0,0,.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
     justify-content: center;
+    align-items: flex-start;
     overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s, visibility 0s .25s;
 }
 
-.modal.active { display: flex; }
+.modal.active { opacity: 1; visibility: visible; transition: opacity .25s; }
 
 .modal-content {
-    width: min(1000px, 96vw);
-    background: #101010;
-    border-radius: 9px;
+    width: min(1040px, 100%);
+    background: #141414;
+    border-radius: 12px;
     overflow: hidden;
     position: relative;
-    box-shadow: 0 15px 70px #000;
-    animation: modalIn .2s ease-out;
+    box-shadow: 0 30px 90px rgba(0,0,0,.9);
+    transform: translateY(24px) scale(.97);
+    transition: transform .35s var(--ease);
 }
 
-@keyframes modalIn {
-    from { opacity: 0; transform: translateY(12px) scale(.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
+.modal.active .modal-content { transform: none; }
 
-.video-container { background: black; }
-.video-container video { display: block; width: 100%; max-height: 70vh; background: black; }
+.video-container { position: relative; background: #000; }
+.video-container video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 74vh; background: #000; }
 
 .close {
     position: absolute;
-    right: 12px;
-    top: 12px;
+    right: 14px;
+    top: 14px;
     width: 40px;
     height: 40px;
-    border: 0;
     border-radius: 50%;
-    background: rgba(0,0,0,.8);
+    background: rgba(20,20,20,.85);
     color: white;
-    font-size: 25px;
-    z-index: 10;
+    font-size: 24px;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    transition: background .2s, transform .2s var(--ease);
 }
 
-.close:hover { background: var(--accent); }
+.close:hover { background: var(--accent); transform: rotate(90deg); }
 
-.video-details { padding: 22px; }
-.video-details h2 { font-size: 25px; margin-bottom: 10px; padding-right: 45px; }
-.video-details p { color: #bbb; line-height: 1.6; font-size: 14px; }
-.detail-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-.detail-tag { background: #252525; color: #ddd; padding: 6px 9px; border-radius: 4px; font-size: 11px; }
+.next-overlay {
+    position: absolute;
+    right: 18px;
+    bottom: 70px;
+    z-index: 20;
+    width: min(380px, calc(100% - 36px));
+    background: rgba(15,15,15,.92);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    animation: slideUp .35s var(--ease);
+    box-shadow: 0 10px 40px rgba(0,0,0,.6);
+}
 
-footer {
-    padding: 45px 4% 28px;
-    margin-top: 20px;
-    border-top: 1px solid #1b1b1b;
-    color: #666;
-    text-align: center;
+.next-overlay img { width: 120px; aspect-ratio: 16/9; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+.next-overlay small { color: var(--muted); font-size: 12px; display: block; }
+.next-overlay strong { display: block; font-size: 15px; margin: 2px 0 8px; }
+.next-overlay .row-btns { display: flex; gap: 6px; }
+.next-overlay .btn { font-size: 13px; padding: 7px 12px; }
+
+@keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+.video-details {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    padding: 24px 30px 8px;
+}
+
+.details-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: #ccc; margin-bottom: 10px; }
+.video-details h2 { font-family: var(--display); font-weight: 400; font-size: 46px; line-height: 1; letter-spacing: .5px; margin-bottom: 10px; }
+.video-details p { color: #d0d0d0; line-height: 1.65; font-size: 15px; max-width: 620px; }
+
+.detail-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+
+.detail-tag {
+    background: #262626;
+    color: #ddd;
+    padding: 6px 11px;
+    border-radius: 999px;
     font-size: 12px;
-    line-height: 2;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
 }
 
-.footer-logo { color: var(--accent); font-size: 22px; font-weight: 900; margin-bottom: 8px; }
+.detail-tag:hover { background: var(--accent); }
 
-@media (max-width: 1050px) {
-    .navbar { gap: 20px; }
-    .nav-links { gap: 12px; }
-    .nav-links a { font-size: 12px; }
-    .search input { width: 170px; }
+.details-actions { display: flex; flex-direction: column; gap: 8px; min-width: 180px; }
+.details-actions .btn { justify-content: flex-start; }
+
+.similar { padding: 20px 30px 30px; }
+.similar h3 { font-size: 20px; font-weight: 800; margin-bottom: 14px; }
+
+.similar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
 }
 
-@media (max-width: 800px) {
-    .navbar { height: 62px; padding: 0 16px; gap: 15px; }
-    .logo { font-size: 24px; }
+.sim-card {
+    background: #202020;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .25s var(--ease), background .2s;
+}
+
+.sim-card:hover { transform: translateY(-4px); background: #2a2a2a; }
+.sim-card .thumb { border-radius: 0; }
+.sim-card .thumb::after { display: none; }
+.sim-body { padding: 10px 12px 14px; }
+.sim-body strong { display: block; font-size: 14px; margin-bottom: 5px; }
+.sim-body p { font-size: 12px; color: #aaa; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---------- TOAST ---------- */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    z-index: 3000;
+    transform: translate(-50%, 30px);
+    background: #fff;
+    color: #000;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 12px 20px;
+    border-radius: 999px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s, transform .35s var(--ease);
+}
+
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- FOOTER ---------- */
+footer {
+    padding: 60px var(--pad) 34px;
+    margin-top: 40px;
+    border-top: 1px solid var(--line);
+    color: #777;
+    font-size: 13px;
+    display: grid;
+    gap: 22px;
+    justify-items: center;
+    text-align: center;
+}
+
+.footer-logo { height: 34px; opacity: .9; }
+.footer-links { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; }
+.footer-links a { color: #999; text-decoration: none; cursor: pointer; transition: color .2s; }
+.footer-links a:hover { color: #fff; }
+.footer-credit b { color: #ccc; }
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1100px) {
+    .navbar { gap: 22px; }
+    .nav-links { gap: 15px; }
+    .nav-links a { font-size: 13px; }
+    .search input { width: 180px; }
+    .search input:focus { width: 220px; }
+}
+
+@media (max-width: 860px) {
+    :root { --pad: 16px; }
+    .navbar { height: 60px; gap: 12px; }
+    .logo img { height: 22px; }
     .nav-links { display: none; }
-    .search input { width: 175px; }
-    .hero {
-        height: 70vh;
-        min-height: 490px;
-        padding: 90px 22px 40px;
+    .search kbd { display: none; }
+    .search input { width: 160px; padding-right: 12px; }
+    .search input:focus { width: 190px; }
+    .avatar { display: none; }
+
+    .hero { height: 78vh; min-height: 520px; align-items: flex-end; padding-bottom: 130px; }
+    .hero::before {
         background:
-            linear-gradient(90deg, #080808 0%, rgba(8,8,8,.7) 55%, rgba(8,8,8,.25) 100%),
-            linear-gradient(0deg, #080808 0%, transparent 50%),
-            url("covers/1.jpg") center/cover no-repeat;
+            linear-gradient(0deg, var(--bg) 0%, rgba(10,10,10,.85) 30%, rgba(10,10,10,.2) 70%, rgba(10,10,10,.5) 100%);
     }
-    .hero h1 { font-size: 43px; }
-    .hero-description { font-size: 14px; max-width: 440px; }
-    .hero-kicker { font-size: 10px; }
-    .welcome { margin: 10px 15px 20px; padding: 18px; }
-    section.catalog-section { padding-left: 15px; padding-right: 15px; }
-    .card { flex-basis: 175px; }
+    .hero-description { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .hero-side { display: none; }
+    .hero-dots { bottom: 100px; }
+    .content { margin-top: -80px; }
+
+    .welcome { flex-direction: column; align-items: flex-start; padding: 18px; }
+    .welcome-stats { width: 100%; }
+    .stat { flex: 1; min-width: 0; padding: 8px; }
+
+    .row-title { font-size: 18px; }
+    .row-subtitle { display: none; }
+    .slider { gap: 8px; padding-top: 10px; padding-bottom: 16px; }
     .slider-btn { display: none; }
-    .card-info { opacity: 1; }
-    .ad-section { padding: 18px 15px; }
-    .ad-box { overflow: hidden; }
-    .ad-box iframe { max-width: 100%; }
-    .category-bar { margin-left: 15px; margin-right: 15px; }
-    .search-results { padding-left: 15px; padding-right: 15px; }
+    .card { flex-basis: 160px; }
+    .card:hover, .card:focus-visible { transform: none; box-shadow: none; }
+    .card-info { display: none; }
+    .card:hover .thumb { border-radius: var(--radius); }
+    .top-item .card { flex-basis: 140px; }
+    .rank { font-size: 110px; letter-spacing: -6px; margin-right: -14px; }
+
+    .results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-bottom: 20px; }
+
+    .modal { padding: 0; }
+    .modal-content { border-radius: 0; min-height: 100%; }
+    .video-details { grid-template-columns: 1fr; padding: 18px 16px 4px; gap: 16px; }
+    .video-details h2 { font-size: 36px; }
+    .details-actions { flex-direction: row; flex-wrap: wrap; min-width: 0; }
+    .details-actions .btn { flex: 1; justify-content: center; }
+    .similar { padding: 16px; }
+    .similar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .next-overlay img { width: 90px; }
 }
 
-@media (max-width: 500px) {
-    .navbar { padding: 0 12px; }
-    .logo { font-size: 21px; }
-    .search input { width: 135px; padding: 9px 9px 9px 29px; font-size: 12px; }
-    .search-icon { left: 9px; top: 8px; }
-    .hero { min-height: 450px; height: 67vh; padding-left: 18px; padding-right: 18px; }
-    .hero h1 { font-size: 36px; }
-    .hero-description { font-size: 13px; line-height: 1.55; }
-    .hero-meta { font-size: 11px; }
-    .btn { padding: 11px 15px; font-size: 13px; }
-    .welcome { align-items: flex-start; }
-    .welcome h2 { font-size: 16px; }
-    .welcome p { font-size: 11px; }
-    .welcome-tag { display: none; }
-    .section-title { font-size: 19px; }
-    .card { flex-basis: 155px; }
-    .card-title { font-size: 12px; }
-    .results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .modal { padding: 8px; }
-    .video-details { padding: 16px; }
-    .video-details h2 { font-size: 20px; }
+@media (max-width: 480px) {
+    .search input { width: 130px; font-size: 13px; }
+    .search input:focus { width: 150px; }
+    .hero h1 { font-size: 50px; }
+    .btn { padding: 10px 16px; font-size: 14px; }
+    .btn-round { width: 42px; height: 42px; }
+    .card { flex-basis: 140px; }
+    .sim-body p { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    .hero-layer { transform: none !important; }
 }
 </style>
 </head>
 
 <body>
 
-<nav class="navbar" id="navbar">
-    <div class="logo" onclick="goHome()">DOWNFLIX</div>
+<div class="intro" id="intro" aria-hidden="true"><img src="logo-nav.png" alt=""></div>
+<script>
+try { if (sessionStorage.getItem("downflix:intro")) document.getElementById("intro").remove(); } catch (e) {}
+</script>
 
-    <div class="nav-links">
-        <a onclick="goHome()">Home</a>
-        <a onclick="scrollToSection('popular')">Più guardati</a>
-        <a onclick="scrollToSection('recent')">Novità</a>
-        <a onclick="scrollToSection('anime')">Anime</a>
-        <a onclick="scrollToSection('films')">Film</a>
-        <a onclick="scrollToSection('memes')">Meme</a>
+<nav class="navbar" id="navbar">
+    <div class="logo" id="logo" role="link" tabindex="0" aria-label="DOWNFLIX, torna alla home">
+        <img src="logo-nav.png" alt="DOWNFLIX">
     </div>
 
-    <div class="search">
-        <span class="search-icon">⌕</span>
-        <input id="searchInput" type="search" placeholder="Cerca video..." autocomplete="off" aria-label="Cerca video">
+    <div class="nav-links" id="navLinks">
+        <a data-target="top">Home</a>
+        <a data-target="popular">Più guardati</a>
+        <a data-target="recent">Novità</a>
+        <a data-target="dub">Doppiaggi</a>
+        <a data-target="anime">Anime</a>
+        <a data-target="films">Film</a>
+        <a data-target="memes">Meme</a>
+        <a data-target="mylist" id="navMyList" hidden>La mia lista</a>
+    </div>
+
+    <div class="nav-right">
+        <label class="search">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Titoli, generi..." autocomplete="off" aria-label="Cerca video">
+            <kbd>/</kbd>
+        </label>
+        <div class="avatar" title="Alessii8">A</div>
     </div>
 </nav>
 
 <header class="hero" id="hero">
-    <div class="hero-content">
-        <div class="hero-kicker">DOWNFLIX ORIGINAL COLLECTION</div>
+    <div class="hero-bg" id="heroBg"></div>
+
+    <div class="hero-content" id="heroContent">
+        <div class="hero-kicker"><span class="d-mark"></span><span id="heroKicker">Downflix Original Collection</span></div>
         <h1 id="heroTitle">I Pinguini di Madagascar</h1>
-        <div class="hero-meta">
-            <span class="meta-badge">HD</span>
-            <span id="heroCategory">Animazione</span>
-            <span>•</span>
-            <span>Da vedere</span>
-        </div>
-        <p class="hero-description" id="heroDescription">
-            Skipper, Kowalski, Rico e Soldato sono pronti per una nuova missione piena di comicità, azione e caos.
-        </p>
+        <div class="hero-meta" id="heroMeta"></div>
+        <p class="hero-description" id="heroDescription"></p>
         <div class="hero-buttons">
-            <button class="btn btn-play" id="heroPlay">▶ Riproduci</button>
-            <button class="btn btn-info" id="heroInfo">ⓘ Informazioni</button>
+            <button class="btn btn-play" id="heroPlay">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg>
+                Riproduci
+            </button>
+            <button class="btn btn-info" id="heroInfo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.2v.1" stroke-linecap="round"/></svg>
+                Altre info
+            </button>
+            <button class="btn-round" id="heroList" title="Aggiungi alla mia lista" aria-label="Aggiungi alla mia lista">+</button>
+            <button class="btn-round" id="heroRandom" title="Sorprendimi" aria-label="Video a caso">🎲</button>
         </div>
     </div>
+
+    <div class="hero-side">
+        <button class="btn-round" id="heroMute" hidden aria-label="Attiva audio"></button>
+        <div class="rating" id="heroRating">HD</div>
+    </div>
+
+    <div class="hero-dots" id="heroDots"></div>
 </header>
 
-<div class="ad-section">
-    <div class="ad-label">Pubblicità</div>
-    <div class="ad-box">
-        <iframe
-            title="THE APOCALYPSE by Alessii8"
-            src="https://itch.io/embed/5038042?bg_color=000000&amp;fg_color=ffffff&amp;link_color=fc0000&amp;border_color=ffffff"
-            width="552"
-            height="167"
-            loading="lazy">
-            <a href="https://alessii8.itch.io/the-apocalypse">THE APOCALYPSE by Alessii8</a>
-        </iframe>
-    </div>
-</div>
+<div class="content" id="content">
 
-<div class="welcome">
-    <div>
-        <h2>Benvenuto su DOWNFLIX 🍿</h2>
-        <p>Film, anime, musica, gaming e meme. Tutto il tuo intrattenimento in un unico posto.</p>
+    <div class="welcome" id="welcome">
+        <div>
+            <h2>Benvenuto su DOWNFLIX 🍿</h2>
+            <p>Film, anime, musica, gaming, meme e doppiaggi. Tutto il tuo intrattenimento in un unico posto.</p>
+        </div>
+        <div class="welcome-stats">
+            <div class="stat red"><b id="statTotal">0</b><span>Video</span></div>
+            <div class="stat"><b id="statNew">0</b><span>Nuovi</span></div>
+            <div class="stat"><b id="statCats">0</b><span>Categorie</span></div>
+        </div>
     </div>
-    <div class="welcome-tag">23 VIDEO DISPONIBILI</div>
-</div>
 
-<div class="category-bar" id="categoryBar">
-    <button class="category-chip active" data-filter="Tutti">Tutti</button>
-    <button class="category-chip" data-filter="Film">🎬 Film</button>
-    <button class="category-chip" data-filter="Anime">⚡ Anime</button>
-    <button class="category-chip" data-filter="Animazione">🐧 Animazione</button>
-    <button class="category-chip" data-filter="Meme">😂 Meme</button>
-    <button class="category-chip" data-filter="Musica">🎵 Musica</button>
-    <button class="category-chip" data-filter="Horror">👻 Horror</button>
-    <button class="category-chip" data-filter="Gaming">🎮 Gaming</button>
-    <button class="category-chip" data-filter="Comedy">🤣 Comedy</button>
+    <div class="category-bar" id="categoryBar">
+        <button class="category-chip active" data-filter="Tutti">Tutti</button>
+        <button class="category-chip" data-filter="Doppiaggio">🎙️ Doppiaggi</button>
+        <button class="category-chip" data-filter="Film">🎬 Film</button>
+        <button class="category-chip" data-filter="Anime">⚡ Anime</button>
+        <button class="category-chip" data-filter="Animazione">🐧 Animazione</button>
+        <button class="category-chip" data-filter="Meme">😂 Meme</button>
+        <button class="category-chip" data-filter="Musica">🎵 Musica</button>
+        <button class="category-chip" data-filter="Horror">👻 Horror</button>
+        <button class="category-chip" data-filter="Gaming">🎮 Gaming</button>
+        <button class="category-chip" data-filter="Comedy">🤣 Comedy</button>
+    </div>
+
+    <main id="catalog"></main>
+
+    <div class="ad-section" id="adSection">
+        <div class="ad-inner">
+            <div class="ad-label">Pubblicità</div>
+            <div class="ad-box">
+                <iframe
+                    title="THE APOCALYPSE by Alessii8"
+                    src="https://itch.io/embed/5038042?bg_color=000000&amp;fg_color=ffffff&amp;link_color=fc0000&amp;border_color=ffffff"
+                    width="552"
+                    height="167"
+                    loading="lazy">
+                    <a href="https://alessii8.itch.io/the-apocalypse">THE APOCALYPSE by Alessii8</a>
+                </iframe>
+            </div>
+        </div>
+    </div>
 </div>
 
 <div class="search-results" id="searchResults">
     <h2 id="resultsTitle">Risultati</h2>
+    <div class="results-count" id="resultsCount"></div>
     <div class="results-grid" id="resultsGrid"></div>
-    <div class="empty-results" id="emptyResults" style="display:none">
-        Nessun video trovato. Prova con un altro titolo o una categoria.
+    <div class="empty-results" id="emptyResults" hidden>
+        <b>🍿</b>
+        Nessun video trovato.<br>Prova con un altro titolo o una categoria.
     </div>
 </div>
 
-<main id="catalog">
-
-    <section class="catalog-section" id="popular">
-        <div class="section-heading">
-            <div>
-                <h2 class="section-title">🔥 Più guardati</h2>
-                <p class="section-subtitle">I contenuti da non perdere</p>
-            </div>
-        </div>
-        <div class="slider-wrapper">
-            <button class="slider-btn slider-left" onclick="slide('popularSlider',-1)" aria-label="Scorri a sinistra">‹</button>
-            <div class="slider" id="popularSlider"></div>
-            <button class="slider-btn slider-right" onclick="slide('popularSlider',1)" aria-label="Scorri a destra">›</button>
-        </div>
-    </section>
-
-    <section class="catalog-section" id="recent">
-        <div class="section-heading">
-            <div>
-                <h2 class="section-title">✨ Aggiunti di recente</h2>
-                <p class="section-subtitle">Gli ultimi contenuti aggiunti alla raccolta</p>
-            </div>
-        </div>
-        <div class="slider-wrapper">
-            <button class="slider-btn slider-left" onclick="slide('recentSlider',-1)" aria-label="Scorri a sinistra">‹</button>
-            <div class="slider" id="recentSlider"></div>
-            <button class="slider-btn slider-right" onclick="slide('recentSlider',1)" aria-label="Scorri a destra">›</button>
-        </div>
-    </section>
-
-    <section class="catalog-section" id="anime">
-        <div class="section-heading">
-            <div>
-                <h2 class="section-title">⚡ Anime & combattimenti</h2>
-                <p class="section-subtitle">Sfide epiche e personaggi leggendari</p>
-            </div>
-        </div>
-        <div class="slider-wrapper">
-            <button class="slider-btn slider-left" onclick="slide('animeSlider',-1)" aria-label="Scorri a sinistra">‹</button>
-            <div class="slider" id="animeSlider"></div>
-            <button class="slider-btn slider-right" onclick="slide('animeSlider',1)" aria-label="Scorri a destra">›</button>
-        </div>
-    </section>
-
-    <section class="catalog-section" id="films">
-        <div class="section-heading">
-            <div>
-                <h2 class="section-title">🎬 Film & commedie</h2>
-                <p class="section-subtitle">Avventure, risate e momenti memorabili</p>
-            </div>
-        </div>
-        <div class="slider-wrapper">
-            <button class="slider-btn slider-left" onclick="slide('filmsSlider',-1)" aria-label="Scorri a sinistra">‹</button>
-            <div class="slider" id="filmsSlider"></div>
-            <button class="slider-btn slider-right" onclick="slide('filmsSlider',1)" aria-label="Scorri a destra">›</button>
-        </div>
-    </section>
-
-    <section class="catalog-section" id="animation">
-        <div class="section-heading">
-            <div>
-                <h2 class="section-title">🐧 Animazione</h2>
-                <p class="section-subtitle">Personaggi animati e avventure fuori di testa</p>
-            </div>
-        </div>
-        <div class="slider-wrapper">
-            <button class="slider-btn slider-left" onclick="slide('animationSlider',-1)" aria-label="Scorri a sinistra">‹</button>
-            <div class="slider" id="animationSlider"></div>
-            <button class="slider-btn slider-right" onclick="slide('animationSlider',1)" aria-label="Scorri a destra">›</button>
-        </div>
-    </section>
-
-    <section class="catalog-section" id="memes">
-        <div class="section-heading">
-            <div>
-                <h2 class="section-title">😂 Meme & momenti assurdi</h2>
-                <p class="section-subtitle">Internet al suo massimo livello di caos</p>
-            </div>
-        </div>
-        <div class="slider-wrapper">
-            <button class="slider-btn slider-left" onclick="slide('memeSlider',-1)" aria-label="Scorri a sinistra">‹</button>
-            <div class="slider" id="memeSlider"></div>
-            <button class="slider-btn slider-right" onclick="slide('memeSlider',1)" aria-label="Scorri a destra">›</button>
-        </div>
-    </section>
-
-    <section class="catalog-section" id="music">
-        <div class="section-heading">
-            <div>
-                <h2 class="section-title">🎵 Musica & performance</h2>
-                <p class="section-subtitle">Canzoni e scene diventate iconiche</p>
-            </div>
-        </div>
-        <div class="slider-wrapper">
-            <button class="slider-btn slider-left" onclick="slide('musicSlider',-1)" aria-label="Scorri a sinistra">‹</button>
-            <div class="slider" id="musicSlider"></div>
-            <button class="slider-btn slider-right" onclick="slide('musicSlider',1)" aria-label="Scorri a destra">›</button>
-        </div>
-    </section>
-
-    <section class="catalog-section" id="horror">
-        <div class="section-heading">
-            <div>
-                <h2 class="section-title">👻 Horror & brividi</h2>
-                <p class="section-subtitle">Per chi ama le atmosfere inquietanti</p>
-            </div>
-        </div>
-        <div class="slider-wrapper">
-            <button class="slider-btn slider-left" onclick="slide('horrorSlider',-1)" aria-label="Scorri a sinistra">‹</button>
-            <div class="slider" id="horrorSlider"></div>
-            <button class="slider-btn slider-right" onclick="slide('horrorSlider',1)" aria-label="Scorri a destra">›</button>
-        </div>
-    </section>
-
-    <section class="catalog-section" id="gaming">
-        <div class="section-heading">
-            <div>
-                <h2 class="section-title">🎮 Gaming zone</h2>
-                <p class="section-subtitle">Videogiochi, azione e sfide</p>
-            </div>
-        </div>
-        <div class="slider-wrapper">
-            <button class="slider-btn slider-left" onclick="slide('gamingSlider',-1)" aria-label="Scorri a sinistra">‹</button>
-            <div class="slider" id="gamingSlider"></div>
-            <button class="slider-btn slider-right" onclick="slide('gamingSlider',1)" aria-label="Scorri a destra">›</button>
-        </div>
-    </section>
-
-    <section class="catalog-section" id="comedy">
-        <div class="section-heading">
-            <div>
-                <h2 class="section-title">🤣 Comedy club</h2>
-                <p class="section-subtitle">La raccolta per farsi due risate</p>
-            </div>
-        </div>
-        <div class="slider-wrapper">
-            <button class="slider-btn slider-left" onclick="slide('comedySlider',-1)" aria-label="Scorri a sinistra">‹</button>
-            <div class="slider" id="comedySlider"></div>
-            <button class="slider-btn slider-right" onclick="slide('comedySlider',1)" aria-label="Scorri a destra">›</button>
-        </div>
-    </section>
-
-</main>
-
 <div class="modal" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="videoTitle">
-    <div class="modal-content">
+    <div class="modal-content" id="modalContent">
         <button class="close" id="closeModal" aria-label="Chiudi">×</button>
         <div class="video-container">
             <video id="videoPlayer" controls playsinline preload="metadata"></video>
+            <div class="next-overlay" id="nextOverlay" hidden>
+                <img id="nextCover" alt="">
+                <div>
+                    <small>Prossimo tra <b id="nextCount">6</b> s</small>
+                    <strong id="nextTitle"></strong>
+                    <div class="row-btns">
+                        <button class="btn btn-play" id="nextNow">▶ Guarda ora</button>
+                        <button class="btn btn-ghost" id="nextCancel">Annulla</button>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="video-details">
-            <h2 id="videoTitle"></h2>
-            <p id="videoDescription"></p>
-            <div class="detail-tags" id="detailTags"></div>
+            <div>
+                <div class="details-meta" id="videoMeta"></div>
+                <h2 id="videoTitle"></h2>
+                <p id="videoDescription"></p>
+                <div class="detail-tags" id="detailTags"></div>
+            </div>
+            <div class="details-actions">
+                <button class="btn btn-ghost" id="modalList">+ La mia lista</button>
+                <button class="btn btn-ghost" id="modalNext">⏭ Prossimo</button>
+                <button class="btn btn-ghost" id="modalRandom">🎲 Sorprendimi</button>
+            </div>
+        </div>
+        <div class="similar">
+            <h3>Altri titoli simili</h3>
+            <div class="similar-grid" id="similarGrid"></div>
         </div>
     </div>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <footer>
-    <div class="footer-logo">DOWNFLIX</div>
+    <img class="footer-logo" src="logo-nav.png" alt="DOWNFLIX">
+    <div class="footer-links">
+        <a data-target="top">Home</a>
+        <a data-target="popular">Più guardati</a>
+        <a data-target="recent">Novità</a>
+        <a data-target="dub">Doppiaggi</a>
+        <a href="https://alessii8.itch.io/the-apocalypse" target="_blank" rel="noopener">THE APOCALYPSE</a>
+    </div>
     <div>Il tuo angolo di intrattenimento.</div>
-    <div>© 2026 DOWNFLIX • Creato da Alessii8</div>
+    <div class="footer-credit">© 2026 DOWNFLIX • Creato da <b>Alessii8</b></div>
 </footer>
 
 <script>
@@ -777,7 +1252,8 @@ const videos = {
         description: "Un episodio dedicato a uno dei personaggi più potenti dell'anime.",
         category: "Anime",
         tags: ["Anime", "Azione"],
-        popular: true
+        popular: true,
+        hero: true
     },
     6: {
         title: "Ted",
@@ -791,7 +1267,8 @@ const videos = {
         description: "Una delle sfide più iconiche tra Goku e Vegeta.",
         category: "Anime",
         tags: ["Anime", "Azione"],
-        popular: true
+        popular: true,
+        hero: true
     },
     8: {
         title: "Toy Story",
@@ -854,7 +1331,8 @@ const videos = {
         description: "Il cortometraggio di Team Fortress 2 dedicato allo Spy.",
         category: "Gaming",
         tags: ["Gaming", "Animazione", "Comedy"],
-        popular: true
+        popular: true,
+        hero: true
     },
     17: {
         title: "Spooderman",
@@ -904,305 +1382,905 @@ const videos = {
         category: "Meme",
         tags: ["Meme", "Comedy"],
         popular: false
+    },
+    24: {
+        title: "Cucina Simpson",
+        description: "Skinner invita il Sovrintendente Chalmers a pranzo, ma l'arrosto va a fuoco. Tra hamburger \"al vapore\", bugie sempre più grosse e una cucina in fiamme, il pranzo più assurdo di Springfield.",
+        category: "Animazione",
+        tags: ["Doppiaggio", "Animazione", "Comedy", "Meme"],
+        popular: true,
+        hero: true
+    },
+    25: {
+        title: "Gumball",
+        description: "Gumball, Darwin e Anais alla fermata del bus alle prese con un portafoglio e una situazione che sfugge completamente di mano.",
+        category: "Animazione",
+        tags: ["Doppiaggio", "Animazione", "Comedy"],
+        popular: true,
+        hero: true
+    },
+    26: {
+        title: "Dating",
+        description: "Charlie vuole trovare l'amore online. Dennis e Mac lo aiutano a creare il profilo perfetto... più o meno.",
+        category: "Comedy",
+        tags: ["Doppiaggio", "Comedy", "Meme"],
+        popular: true,
+        hero: true
     }
 };
 
-const sections = {
-    popularSlider: id => videos[id].popular,
-    recentSlider: id => id >= 19,
-    animeSlider: id => videos[id].tags.includes("Anime"),
-    filmsSlider: id => videos[id].tags.includes("Film"),
-    animationSlider: id => videos[id].tags.includes("Animazione"),
-    memeSlider: id => videos[id].tags.includes("Meme"),
-    musicSlider: id => videos[id].tags.includes("Musica"),
-    horrorSlider: id => videos[id].tags.includes("Horror"),
-    gamingSlider: id => videos[id].tags.includes("Gaming"),
-    comedySlider: id => videos[id].tags.includes("Comedy")
+/* ---------- config ---------- */
+const TOP10 = [24, 1, 7, 26, 16, 14, 5, 25, 11, 15];
+const HERO_IDS = [24, 1, 26, 7, 25, 16, 5].filter(id => videos[id]);
+const HERO_TIME = 12000;
+const ALL_IDS = Object.keys(videos).map(Number).sort((a, b) => a - b);
+const NEWEST = [...ALL_IDS].sort((a, b) => b - a).slice(0, 8);
+const NEW_IDS = new Set(NEWEST.slice(0, 3));
+
+const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const $ = id => document.getElementById(id);
+const file = id => "video" + id + ".mp4";
+const cover = id => "covers/" + id + ".jpg";
+const hasTag = tag => id => videos[id].category === tag || videos[id].tags.includes(tag);
+
+const ICONS = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+    muted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m23 9-6 6M17 9l6 6"/></svg>',
+    sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>'
 };
 
-let activeFilter = "Tutti";
-let activeQuery = "";
+/* ---------- storage ---------- */
+const store = {
+    get(key, fallback) {
+        try {
+            const value = JSON.parse(localStorage.getItem("downflix:" + key));
+            return value ?? fallback;
+        } catch (e) { return fallback; }
+    },
+    set(key, value) {
+        try { localStorage.setItem("downflix:" + key, JSON.stringify(value)); } catch (e) {}
+    }
+};
 
-function makeCard(id, badgeText = "") {
+let progress = store.get("progress", {});
+let myList = store.get("list", []).filter(id => videos[id]);
+
+const inList = id => myList.includes(id);
+
+function toggleList(id) {
+    if (inList(id)) {
+        myList = myList.filter(x => x !== id);
+        toast("Rimosso dalla tua lista");
+    } else {
+        myList = [id, ...myList];
+        toast("❤ Aggiunto alla tua lista");
+    }
+    store.set("list", myList);
+    refreshListState();
+}
+
+function continueIds() {
+    return Object.entries(progress)
+        .filter(([id, p]) => videos[id] && p.d && p.t > 5 && p.t < p.d - 8)
+        .sort((a, b) => b[1].at - a[1].at)
+        .map(([id]) => Number(id));
+}
+
+/* ---------- rows ---------- */
+const ROWS = [
+    { key: "continue", title: "▶ Continua a guardare", subtitle: "Riprendi da dove avevi lasciato", ids: continueIds },
+    { key: "mylist", title: "❤ La mia lista", subtitle: "I titoli che hai salvato", ids: () => myList },
+    { key: "top", title: "🏆 Top 10 su Downflix oggi", subtitle: "I titoli più visti del momento", ids: () => TOP10.filter(id => videos[id]), top: true },
+    { key: "popular", title: "🔥 Più guardati", subtitle: "I contenuti da non perdere", ids: () => ALL_IDS.filter(id => videos[id].popular) },
+    { key: "recent", title: "✨ Aggiunti di recente", subtitle: "Gli ultimi arrivi nella raccolta", ids: () => NEWEST, badge: "Nuovo" },
+    { key: "dub", title: "🎙️ Doppiaggi DubTogether", subtitle: "Scene iconiche con un doppiaggio tutto nuovo", ids: () => ALL_IDS.filter(hasTag("Doppiaggio")), filter: "Doppiaggio" },
+    { key: "anime", title: "⚡ Anime & combattimenti", subtitle: "Sfide epiche e personaggi leggendari", ids: () => ALL_IDS.filter(hasTag("Anime")), filter: "Anime" },
+    { key: "films", title: "🎬 Film & commedie", subtitle: "Avventure, risate e momenti memorabili", ids: () => ALL_IDS.filter(hasTag("Film")), filter: "Film" },
+    { key: "animation", title: "🐧 Animazione", subtitle: "Personaggi animati e avventure fuori di testa", ids: () => ALL_IDS.filter(hasTag("Animazione")), filter: "Animazione" },
+    { key: "memes", title: "😂 Meme & momenti assurdi", subtitle: "Internet al suo massimo livello di caos", ids: () => ALL_IDS.filter(hasTag("Meme")), filter: "Meme" },
+    { key: "music", title: "🎵 Musica & performance", subtitle: "Canzoni e scene diventate iconiche", ids: () => ALL_IDS.filter(hasTag("Musica")), filter: "Musica" },
+    { key: "horror", title: "👻 Horror & brividi", subtitle: "Per chi ama le atmosfere inquietanti", ids: () => ALL_IDS.filter(hasTag("Horror")), filter: "Horror" },
+    { key: "gaming", title: "🎮 Gaming zone", subtitle: "Videogiochi, azione e sfide", ids: () => ALL_IDS.filter(hasTag("Gaming")), filter: "Gaming" },
+    { key: "comedy", title: "🤣 Comedy club", subtitle: "La raccolta per farsi due risate", ids: () => ALL_IDS.filter(hasTag("Comedy")), filter: "Comedy" }
+];
+
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+}
+
+function buildRowShell(row) {
+    const section = el("section", "row");
+    section.id = row.key;
+
+    const head = el("div", "row-head");
+    head.append(el("h2", "row-title", row.title), el("p", "row-subtitle", row.subtitle));
+    if (row.filter) {
+        const all = el("button", "see-all", "Vedi tutti ›");
+        all.addEventListener("click", () => setFilter(row.filter));
+        head.append(all);
+    }
+
+    const wrapper = el("div", "slider-wrapper");
+    const left = el("button", "slider-btn slider-left off", "‹");
+    const right = el("button", "slider-btn slider-right", "›");
+    left.setAttribute("aria-label", "Scorri a sinistra");
+    right.setAttribute("aria-label", "Scorri a destra");
+    const slider = el("div", "slider");
+    slider.id = row.key + "Slider";
+
+    left.addEventListener("click", () => slide(slider, -1));
+    right.addEventListener("click", () => slide(slider, 1));
+    slider.addEventListener("scroll", () => updateArrows(slider, left, right), { passive: true });
+    enableDrag(slider);
+
+    wrapper.append(left, slider, right);
+    section.append(head, wrapper);
+    section._fill = () => {
+        const ids = row.ids();
+        section.hidden = ids.length === 0;
+        slider.replaceChildren();
+        ids.forEach((id, index) => {
+            slider.appendChild(makeCard(id, { badge: row.badge, rank: row.top ? index + 1 : 0 }));
+        });
+        requestAnimationFrame(() => updateArrows(slider, left, right));
+    };
+    return section;
+}
+
+function renderCatalog() {
+    const catalog = $("catalog");
+    catalog.replaceChildren();
+    ROWS.forEach(row => {
+        const section = buildRowShell(row);
+        catalog.appendChild(section);
+        section._fill();
+    });
+    $("navMyList").hidden = myList.length === 0;
+}
+
+function refreshRow(key) {
+    const section = $(key);
+    if (section && section._fill) section._fill();
+}
+
+function updateArrows(slider, left, right) {
+    const max = slider.scrollWidth - slider.clientWidth - 4;
+    left.classList.toggle("off", slider.scrollLeft <= 4);
+    right.classList.toggle("off", slider.scrollLeft >= max);
+}
+
+function slide(slider, direction) {
+    slider.scrollBy({ left: slider.clientWidth * 0.85 * direction, behavior: "smooth" });
+}
+
+function enableDrag(slider) {
+    let down = false, startX = 0, startScroll = 0, dragged = false;
+
+    slider.addEventListener("mousedown", event => {
+        if (event.button !== 0) return;
+        down = true;
+        dragged = false;
+        startX = event.pageX;
+        startScroll = slider.scrollLeft;
+    });
+
+    window.addEventListener("mousemove", event => {
+        if (!down) return;
+        const distance = event.pageX - startX;
+        if (!dragged && Math.abs(distance) > 6) {
+            dragged = true;
+            slider.classList.add("dragging");
+        }
+        if (dragged) slider.scrollLeft = startScroll - distance;
+    });
+
+    window.addEventListener("mouseup", () => {
+        if (!down) return;
+        down = false;
+        slider.classList.remove("dragging");
+    });
+
+    // a drag must never also count as a click on a card
+    slider.addEventListener("click", event => {
+        if (dragged) {
+            event.stopPropagation();
+            event.preventDefault();
+            dragged = false;
+        }
+    }, true);
+}
+
+/* ---------- cards ---------- */
+function makeThumb(id) {
     const video = videos[id];
-    const card = document.createElement("article");
-    card.className = "card";
+    const thumb = el("div", "thumb");
+    const img = new Image();
+    img.src = cover(id);
+    img.alt = "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.onerror = () => thumb.classList.add("no-cover");
+    thumb.append(img, el("div", "no-cover-title", video.title));
+    return thumb;
+}
+
+function makeCard(id, opts = {}) {
+    const video = videos[id];
+    const card = el("article", "card");
     card.dataset.id = String(id);
     card.tabIndex = 0;
     card.setAttribute("role", "button");
     card.setAttribute("aria-label", "Riproduci " + video.title);
 
-    const img = document.createElement("img");
-    img.src = "covers/" + id + ".jpg";
-    img.alt = video.title;
-    img.loading = "lazy";
-    img.onerror = function () {
-        this.style.visibility = "hidden";
-    };
+    const thumb = makeThumb(id);
 
-    const info = document.createElement("div");
-    info.className = "card-info";
-
-    const title = document.createElement("div");
-    title.className = "card-title";
-    title.textContent = video.title;
-
-    const category = document.createElement("div");
-    category.className = "card-category";
-    category.textContent = video.tags.join(" • ");
-
-    info.append(title, category);
-    card.append(img, info);
-
+    const isDub = video.tags.includes("Doppiaggio");
+    const badgeText = opts.badge || (NEW_IDS.has(id) ? "Nuovo" : isDub ? "Dub" : "");
     if (badgeText) {
-        const badge = document.createElement("span");
-        badge.className = "card-badge";
-        badge.textContent = badgeText;
-        card.appendChild(badge);
+        const badge = el("span", "card-badge" + (badgeText === "Dub" ? " dub" : ""), badgeText);
+        thumb.appendChild(badge);
+    }
+    thumb.appendChild(el("span", "d-corner"));
+    thumb.appendChild(el("div", "thumb-title", video.title));
+
+    const p = progress[id];
+    if (p && p.d && p.t > 5) {
+        const bar = el("div", "card-progress");
+        const fill = el("span");
+        fill.style.width = Math.min(100, (p.t / p.d) * 100).toFixed(1) + "%";
+        bar.appendChild(fill);
+        thumb.appendChild(bar);
     }
 
+    const info = el("div", "card-info");
+    const actions = el("div", "card-actions");
+
+    const play = el("button", "mini play");
+    play.innerHTML = ICONS.play;
+    play.setAttribute("aria-label", "Riproduci");
+
+    const list = el("button", "mini list-btn");
+    list.dataset.id = String(id);
+    setListButton(list, id);
+
+    const more = el("button", "mini");
+    more.innerHTML = ICONS.down;
+    more.setAttribute("aria-label", "Altre informazioni");
+    more.title = "Altre informazioni";
+
+    actions.append(play, list, el("span", "grow"), more);
+
+    const meta = el("div", "card-meta");
+    if (NEW_IDS.has(id)) meta.append(el("span", "new-text", "Novità"));
+    const topRank = TOP10.indexOf(id);
+    if (topRank >= 0) meta.append(el("span", "", "Top " + (topRank + 1)));
+    meta.append(el("span", "meta-badge", "HD"));
+
+    const tags = el("div", "card-tags");
+    video.tags.forEach(tag => tags.append(el("span", "", tag)));
+
+    info.append(el("div", "card-info-title", video.title), actions, meta, tags);
+    card.append(thumb, info);
+
+    play.addEventListener("click", event => { event.stopPropagation(); openVideo(id); });
+    list.addEventListener("click", event => { event.stopPropagation(); toggleList(id); });
+    more.addEventListener("click", event => { event.stopPropagation(); openVideo(id, false); });
     card.addEventListener("click", () => openVideo(id));
     card.addEventListener("keydown", event => {
+        if (event.target !== card) return;
         if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             openVideo(id);
         }
     });
 
+    if (canHover && !reducedMotion) attachPreview(card, thumb, id);
+
+    if (opts.rank) {
+        const wrap = el("div", "top-item");
+        const rank = el("span", "rank", String(opts.rank));
+        rank.setAttribute("aria-hidden", "true");
+        wrap.append(rank, card);
+        return wrap;
+    }
     return card;
 }
 
-function renderCatalog() {
-    for (const [sliderId, predicate] of Object.entries(sections)) {
-        const slider = document.getElementById(sliderId);
-        slider.replaceChildren();
+function setListButton(button, id) {
+    const on = inList(id);
+    button.innerHTML = on ? ICONS.check : ICONS.plus;
+    button.classList.toggle("on", on);
+    button.title = on ? "Rimuovi dalla mia lista" : "Aggiungi alla mia lista";
+    button.setAttribute("aria-label", button.title);
+}
 
-        const ids = Object.keys(videos)
-            .map(Number)
-            .filter(predicate)
-            .sort((a, b) => a - b);
+function refreshListState() {
+    document.querySelectorAll(".list-btn").forEach(button => setListButton(button, Number(button.dataset.id)));
+    refreshRow("mylist");
+    $("navMyList").hidden = myList.length === 0;
+    updateHeroListButton();
+    updateModalListButton();
+}
 
-        ids.forEach(id => {
-            const badge = sliderId === "recentSlider" ? "NUOVO" : "";
-            slider.appendChild(makeCard(id, badge));
-        });
+/* hover preview: plays a muted clip after a short pause on the card */
+function attachPreview(card, thumb, id) {
+    let timer = null;
+    let clip = null;
+
+    const stop = () => {
+        clearTimeout(timer);
+        if (clip) {
+            clip.pause();
+            clip.removeAttribute("src");
+            clip.load();
+            clip.remove();
+            clip = null;
+        }
+    };
+
+    card.addEventListener("mouseenter", () => {
+        if (card.closest(".slider.dragging")) return;
+        timer = setTimeout(() => {
+            clip = document.createElement("video");
+            clip.muted = true;
+            clip.playsInline = true;
+            clip.loop = true;
+            clip.preload = "auto";
+            clip.src = file(id);
+            clip.addEventListener("loadedmetadata", () => {
+                if (clip && isFinite(clip.duration)) clip.currentTime = clip.duration * 0.3;
+            }, { once: true });
+            clip.addEventListener("playing", () => clip && clip.classList.add("show"), { once: true });
+            clip.addEventListener("error", stop, { once: true });
+            thumb.insertBefore(clip, thumb.children[1]);
+            const attempt = clip.play();
+            if (attempt && attempt.catch) attempt.catch(() => {});
+        }, 700);
+    });
+
+    card.addEventListener("mouseleave", stop);
+}
+
+/* ---------- hero ---------- */
+let heroIndex = 0;
+let heroTimer = null;
+let heroPreviewTimer = null;
+let heroClip = null;
+let heroUnmuted = false;
+let heroVisible = true;
+
+function currentHeroId() { return HERO_IDS[heroIndex]; }
+
+function setHero(index, instant = false) {
+    heroIndex = (index + HERO_IDS.length) % HERO_IDS.length;
+    const id = currentHeroId();
+    const video = videos[id];
+
+    stopHeroPreview();
+
+    const bg = $("heroBg");
+    const layer = el("div", "hero-layer");
+    layer.style.backgroundImage = 'url("' + cover(id) + '")';
+    bg.appendChild(layer);
+    requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add("show")));
+    const old = [...bg.querySelectorAll(".hero-layer")].filter(node => node !== layer);
+    setTimeout(() => old.forEach(node => node.remove()), 1300);
+
+    const content = $("heroContent");
+    const apply = () => {
+        $("heroKicker").textContent = NEW_IDS.has(id) ? "Appena aggiunto" : video.tags.includes("Doppiaggio") ? "Doppiaggio DubTogether" : "Downflix Original Collection";
+        $("heroTitle").textContent = video.title;
+        $("heroDescription").textContent = video.description;
+
+        const meta = $("heroMeta");
+        meta.replaceChildren();
+        const rank = TOP10.indexOf(id);
+        if (rank >= 0) {
+            const pill = el("span", "top-pill");
+            pill.append(el("b", "", "TOP 10"), document.createTextNode("N° " + (rank + 1) + " oggi"));
+            meta.append(pill);
+        }
+        if (NEW_IDS.has(id)) meta.append(el("span", "new-text", "Novità"));
+        meta.append(el("span", "meta-badge", "HD"), el("span", "", video.tags.join(" • ")));
+        $("heroRating").textContent = video.category;
+
+        updateHeroListButton();
+        content.classList.remove("swap");
+    };
+
+    if (instant) apply();
+    else {
+        content.classList.add("swap");
+        setTimeout(apply, 300);
+    }
+
+    const dots = $("heroDots");
+    [...dots.children].forEach((dot, i) => {
+        dot.classList.toggle("active", i === heroIndex);
+        // restart the fill animation
+        dot.style.animation = "none";
+        void dot.offsetWidth;
+        dot.style.animation = "";
+    });
+
+    scheduleHero();
+    if (canHover && !reducedMotion) {
+        heroPreviewTimer = setTimeout(startHeroPreview, 2600);
     }
 }
 
-function openVideo(id) {
-    const video = videos[id];
-    if (!video) return;
+function scheduleHero() {
+    clearTimeout(heroTimer);
+    $("hero").classList.remove("paused");
+    heroTimer = setTimeout(() => {
+        if (heroUnmuted || modalOpen() || !heroVisible || document.hidden) {
+            $("hero").classList.add("paused");
+            heroTimer = setTimeout(scheduleHero, 1500);
+            return;
+        }
+        setHero(heroIndex + 1);
+    }, HERO_TIME);
+}
 
-    const player = document.getElementById("videoPlayer");
-    document.getElementById("videoTitle").textContent = video.title;
-    document.getElementById("videoDescription").textContent = video.description;
+function startHeroPreview() {
+    if (modalOpen() || !heroVisible) return;
+    const id = currentHeroId();
+    const clip = document.createElement("video");
+    clip.className = "hero-video";
+    clip.muted = true;
+    clip.playsInline = true;
+    clip.preload = "auto";
+    clip.src = file(id);
+    clip.addEventListener("loadedmetadata", () => {
+        if (isFinite(clip.duration)) clip.currentTime = clip.duration * 0.22;
+    }, { once: true });
+    clip.addEventListener("playing", () => {
+        clip.classList.add("show");
+        $("heroMute").hidden = false;
+    }, { once: true });
+    clip.addEventListener("ended", () => setHero(heroIndex + 1));
+    clip.addEventListener("error", stopHeroPreview, { once: true });
+    $("heroBg").appendChild(clip);
+    heroClip = clip;
+    const attempt = clip.play();
+    if (attempt && attempt.catch) attempt.catch(() => {});
+}
 
-    const tags = document.getElementById("detailTags");
-    tags.replaceChildren();
+function stopHeroPreview() {
+    clearTimeout(heroPreviewTimer);
+    heroUnmuted = false;
+    updateMuteIcon();
+    $("heroMute").hidden = true;
+    if (!heroClip) return;
+    const clip = heroClip;
+    heroClip = null;
+    clip.classList.remove("show");
+    setTimeout(() => {
+        clip.pause();
+        clip.removeAttribute("src");
+        clip.load();
+        clip.remove();
+    }, 600);
+}
 
-    video.tags.forEach(tag => {
-        const element = document.createElement("span");
-        element.className = "detail-tag";
-        element.textContent = tag;
-        tags.appendChild(element);
-    });
+function pauseHeroClip() { if (heroClip) heroClip.pause(); }
 
-    player.src = "video" + id + ".mp4";
-    document.getElementById("videoModal").classList.add("active");
-    document.body.style.overflow = "hidden";
-    player.load();
-
-    const playAttempt = player.play();
-    if (playAttempt && typeof playAttempt.catch === "function") {
-        playAttempt.catch(() => {});
+function resumeHeroClip() {
+    if (heroClip && heroVisible && !modalOpen() && !document.hidden) {
+        const attempt = heroClip.play();
+        if (attempt && attempt.catch) attempt.catch(() => {});
     }
 }
 
-function showInfo(id) {
+function updateMuteIcon() {
+    const button = $("heroMute");
+    button.innerHTML = heroUnmuted ? ICONS.sound : ICONS.muted;
+    button.setAttribute("aria-label", heroUnmuted ? "Disattiva audio" : "Attiva audio");
+}
+
+function updateHeroListButton() {
+    const button = $("heroList");
+    const on = inList(currentHeroId());
+    button.innerHTML = on ? ICONS.check : ICONS.plus;
+    button.title = on ? "Rimuovi dalla mia lista" : "Aggiungi alla mia lista";
+}
+
+function buildHeroDots() {
+    const dots = $("heroDots");
+    dots.style.setProperty("--hero-time", HERO_TIME / 1000 + "s");
+    HERO_IDS.forEach((id, i) => {
+        const dot = el("button", "hero-dot");
+        dot.setAttribute("aria-label", "Mostra " + videos[id].title);
+        dot.addEventListener("click", () => setHero(i));
+        dots.appendChild(dot);
+    });
+}
+
+/* ---------- player modal ---------- */
+const player = $("videoPlayer");
+let currentId = null;
+let lastSave = 0;
+let nextTimer = null;
+let lastFocus = null;
+
+const modalOpen = () => $("videoModal").classList.contains("active");
+
+function similarTo(id, limit = 6) {
+    const base = videos[id];
+    return ALL_IDS
+        .filter(other => other !== id)
+        .map(other => {
+            const v = videos[other];
+            let score = v.tags.filter(tag => base.tags.includes(tag)).length;
+            if (v.category === base.category) score += 1.5;
+            if (base.title.split(" ")[0].length > 3 && v.title.startsWith(base.title.split(" ")[0])) score += 3;
+            return { other, score };
+        })
+        .sort((a, b) => b.score - a.score || Math.abs(a.other - id) - Math.abs(b.other - id))
+        .slice(0, limit)
+        .map(item => item.other);
+}
+
+function nextFor(id) {
+    // sequels first (e.g. Madagascar -> Madagascar 2), then the most similar title
+    const title = videos[id].title;
+    const sequel = ALL_IDS.find(other => other !== id && videos[other].title.startsWith(title + " ") && /\d$/.test(videos[other].title));
+    return sequel || similarTo(id, 1)[0];
+}
+
+function formatTime(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return m + ":" + String(s).padStart(2, "0");
+}
+
+function openVideo(id, autoplay = true) {
     const video = videos[id];
     if (!video) return;
 
-    const player = document.getElementById("videoPlayer");
-    player.pause();
-    player.removeAttribute("src");
-    player.load();
+    if (currentId !== null && modalOpen()) saveProgress(true);
+    cancelNext();
+    currentId = id;
 
-    document.getElementById("videoTitle").textContent = video.title;
-    document.getElementById("videoDescription").textContent = video.description;
+    $("videoTitle").textContent = video.title;
+    $("videoDescription").textContent = video.description;
 
-    const tags = document.getElementById("detailTags");
+    const meta = $("videoMeta");
+    meta.replaceChildren();
+    if (NEW_IDS.has(id)) meta.append(el("span", "new-text", "Novità"));
+    const rank = TOP10.indexOf(id);
+    if (rank >= 0) {
+        const pill = el("span", "top-pill");
+        pill.append(el("b", "", "TOP 10"), document.createTextNode("N° " + (rank + 1) + " oggi"));
+        meta.append(pill);
+    }
+    meta.append(el("span", "meta-badge", "HD"), el("span", "", video.category));
+    const durationSpan = el("span", "", "");
+    durationSpan.id = "videoDuration";
+    meta.append(durationSpan);
+
+    const tags = $("detailTags");
     tags.replaceChildren();
-
     video.tags.forEach(tag => {
-        const element = document.createElement("span");
-        element.className = "detail-tag";
-        element.textContent = tag;
-        tags.appendChild(element);
+        const chip = el("button", "detail-tag", tag);
+        chip.addEventListener("click", () => { closeVideo(); setFilter(tag); });
+        tags.appendChild(chip);
     });
 
-    document.getElementById("videoModal").classList.add("active");
-    document.body.style.overflow = "hidden";
+    const grid = $("similarGrid");
+    grid.replaceChildren();
+    similarTo(id).forEach(other => {
+        const card = el("div", "sim-card");
+        card.tabIndex = 0;
+        const body = el("div", "sim-body");
+        body.append(el("strong", "", videos[other].title), el("p", "", videos[other].description));
+        card.append(makeThumb(other), body);
+        card.addEventListener("click", () => openVideo(other));
+        card.addEventListener("keydown", event => { if (event.key === "Enter") openVideo(other); });
+        grid.appendChild(card);
+    });
+
+    updateModalListButton();
+    $("modalNext").textContent = "⏭ " + videos[nextFor(id)].title;
+
+    player.poster = cover(id);
+    player.src = file(id);
+    player.load();
+
+    const saved = progress[id];
+    player.addEventListener("loadedmetadata", () => {
+        $("videoDuration").textContent = isFinite(player.duration) ? formatTime(player.duration) : "";
+        if (saved && saved.t > 5 && saved.t < player.duration - 8) {
+            player.currentTime = saved.t;
+            toast("▶ Riprendo da " + formatTime(saved.t));
+        }
+    }, { once: true });
+
+    if (!modalOpen()) {
+        lastFocus = document.activeElement;
+        $("videoModal").classList.add("active");
+        document.body.classList.add("locked");
+    }
+    $("videoModal").scrollTop = 0;
+    pauseHeroClip();
+
+    if (autoplay) {
+        const attempt = player.play();
+        if (attempt && attempt.catch) attempt.catch(() => {});
+    }
+    $("closeModal").focus({ preventScroll: true });
 }
 
 function closeVideo() {
-    const modal = document.getElementById("videoModal");
-    const player = document.getElementById("videoPlayer");
-
+    if (!modalOpen()) return;
+    saveProgress(true);
+    cancelNext();
     player.pause();
     player.removeAttribute("src");
+    player.removeAttribute("poster");
     player.load();
-
-    modal.classList.remove("active");
-    document.body.style.overflow = "";
+    $("videoModal").classList.remove("active");
+    document.body.classList.remove("locked");
+    currentId = null;
+    refreshRow("continue");
+    resumeHeroClip();
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
 }
 
-function slide(id, direction) {
-    const slider = document.getElementById(id);
-    if (!slider) return;
-
-    slider.scrollBy({
-        left: slider.clientWidth * 0.8 * direction,
-        behavior: "smooth"
-    });
+function saveProgress(force = false) {
+    if (currentId === null || !isFinite(player.duration) || player.duration <= 0) return;
+    const now = Date.now();
+    if (!force && now - lastSave < 2500) return;
+    lastSave = now;
+    const t = player.currentTime;
+    if (t > player.duration - 8) delete progress[currentId];
+    else if (t > 5) progress[currentId] = { t: Math.round(t), d: Math.round(player.duration), at: now };
+    store.set("progress", progress);
 }
 
-function goHome() {
-    activeFilter = "Tutti";
-    activeQuery = "";
-    document.getElementById("searchInput").value = "";
+function updateModalListButton() {
+    if (currentId === null) return;
+    const on = inList(currentId);
+    const button = $("modalList");
+    button.textContent = on ? "✓ Nella mia lista" : "+ La mia lista";
+    button.classList.toggle("on", on);
+}
+
+function showNext() {
+    const next = nextFor(currentId);
+    if (!next) return;
+    let count = 6;
+    $("nextCover").src = cover(next);
+    $("nextTitle").textContent = videos[next].title;
+    $("nextCount").textContent = count;
+    $("nextOverlay").hidden = false;
+    clearInterval(nextTimer);
+    nextTimer = setInterval(() => {
+        count -= 1;
+        $("nextCount").textContent = count;
+        if (count <= 0) {
+            cancelNext();
+            openVideo(next);
+        }
+    }, 1000);
+    $("nextNow").onclick = () => { cancelNext(); openVideo(next); };
+}
+
+function cancelNext() {
+    clearInterval(nextTimer);
+    nextTimer = null;
+    $("nextOverlay").hidden = true;
+}
+
+function randomId(exclude) {
+    const pool = ALL_IDS.filter(id => id !== exclude);
+    return pool[Math.floor(Math.random() * pool.length)];
+}
+
+/* ---------- search & filters ---------- */
+let activeFilter = "Tutti";
+let activeQuery = "";
+
+function normalize(text) {
+    return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
+
+function setFilter(filter) {
+    activeFilter = filter;
     document.querySelectorAll(".category-chip").forEach(chip => {
-        chip.classList.toggle("active", chip.dataset.filter === "Tutti");
+        chip.classList.toggle("active", chip.dataset.filter === filter);
     });
-
-    document.getElementById("searchResults").style.display = "none";
-    document.getElementById("catalog").style.display = "";
-    document.getElementById("hero").style.display = "";
-    document.querySelector(".ad-section").style.display = "";
-    document.querySelector(".welcome").style.display = "";
-    document.getElementById("categoryBar").style.display = "";
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    runSearch();
+    if (filter !== "Tutti") window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function scrollToSection(id) {
-    const section = document.getElementById(id);
-    if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function matchesFilter(video, filter) {
-    if (filter === "Tutti") return true;
-    return video.category === filter || video.tags.includes(filter);
+function showCatalog(show) {
+    $("searchResults").style.display = show ? "none" : "block";
+    $("hero").style.display = show ? "" : "none";
+    $("content").style.display = show ? "" : "none";
+    if (show) resumeHeroClip(); else pauseHeroClip();
 }
 
 function runSearch() {
-    const query = activeQuery.toLowerCase();
-    const results = Object.keys(videos)
-        .map(Number)
-        .filter(id => {
-            const video = videos[id];
-            const searchable = [
-                video.title,
-                video.description,
-                video.category,
-                ...video.tags
-            ].join(" ").toLowerCase();
-
-            return searchable.includes(query) && matchesFilter(video, activeFilter);
-        });
-
-    const resultsSection = document.getElementById("searchResults");
-    const resultsGrid = document.getElementById("resultsGrid");
-    const empty = document.getElementById("emptyResults");
+    const query = normalize(activeQuery);
     const hasFilter = activeFilter !== "Tutti";
 
     if (!query && !hasFilter) {
-        resultsSection.style.display = "none";
-        document.getElementById("catalog").style.display = "";
-        document.getElementById("hero").style.display = "";
-        document.querySelector(".ad-section").style.display = "";
-        document.querySelector(".welcome").style.display = "";
+        showCatalog(true);
         return;
     }
 
-    resultsSection.style.display = "block";
-    document.getElementById("catalog").style.display = "none";
-    document.getElementById("hero").style.display = "none";
-    document.querySelector(".ad-section").style.display = "none";
-    document.querySelector(".welcome").style.display = "none";
+    const words = query.split(/\s+/).filter(Boolean);
+    const results = ALL_IDS.filter(id => {
+        const v = videos[id];
+        const haystack = normalize([v.title, v.description, v.category, ...v.tags].join(" "));
+        return words.every(word => haystack.includes(word)) && (!hasFilter || hasTag(activeFilter)(id));
+    }).sort((a, b) => {
+        // title matches first
+        const ta = normalize(videos[a].title).includes(query) ? 0 : 1;
+        const tb = normalize(videos[b].title).includes(query) ? 0 : 1;
+        return ta - tb || b - a;
+    });
 
-    document.getElementById("resultsTitle").textContent = query
-        ? "Risultati per: " + activeQuery
-        : "Categoria: " + activeFilter;
+    showCatalog(false);
 
-    resultsGrid.replaceChildren();
-    results.forEach(id => resultsGrid.appendChild(makeCard(id)));
+    let title = "Categoria: " + activeFilter;
+    if (query && hasFilter) title = "“" + activeQuery + "” in " + activeFilter;
+    else if (query) title = "Risultati per “" + activeQuery + "”";
+    $("resultsTitle").textContent = title;
+    $("resultsCount").textContent = results.length === 1 ? "1 titolo" : results.length + " titoli";
 
-    empty.style.display = results.length ? "none" : "block";
+    const grid = $("resultsGrid");
+    grid.replaceChildren();
+    results.forEach(id => grid.appendChild(makeCard(id)));
+    $("emptyResults").hidden = results.length > 0;
 }
 
-document.getElementById("heroPlay").addEventListener("click", () => openVideo(1));
-document.getElementById("heroInfo").addEventListener("click", () => showInfo(1));
-document.getElementById("closeModal").addEventListener("click", closeVideo);
+function goHome() {
+    activeQuery = "";
+    $("searchInput").value = "";
+    setFilter("Tutti");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
-document.getElementById("videoModal").addEventListener("click", event => {
-    if (event.target.id === "videoModal") closeVideo();
+function goTo(target) {
+    if (target === "top") { goHome(); return; }
+    if (activeQuery || activeFilter !== "Tutti") {
+        activeQuery = "";
+        $("searchInput").value = "";
+        setFilter("Tutti");
+    }
+    const section = $(target);
+    if (section && !section.hidden) section.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------- misc ---------- */
+let toastTimer = null;
+function toast(message) {
+    const node = $("toast");
+    node.textContent = message;
+    node.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove("show"), 2200);
+}
+
+function setupIntro() {
+    const intro = $("intro");
+    if (!intro) return;
+    try { sessionStorage.setItem("downflix:intro", "1"); } catch (e) {}
+    const done = () => intro.remove();
+    intro.addEventListener("click", done);
+    setTimeout(done, 2500);
+}
+
+function setupNavHighlight() {
+    const links = [...document.querySelectorAll("#navLinks a")];
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const key = entry.target.id === "hero" ? "top" : entry.target.id;
+            links.forEach(link => link.classList.toggle("active", link.dataset.target === key));
+        });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    ["hero", ...links.map(link => link.dataset.target)].forEach(key => {
+        const node = key === "top" ? null : $(key);
+        if (node) observer.observe(node);
+    });
+    observer.observe($("hero"));
+}
+
+function setupHeroVisibility() {
+    new IntersectionObserver(([entry]) => {
+        heroVisible = entry.isIntersecting;
+        if (heroVisible) resumeHeroClip(); else pauseHeroClip();
+    }, { threshold: 0.25 }).observe($("hero"));
+}
+
+/* ---------- events ---------- */
+$("logo").addEventListener("click", goHome);
+$("logo").addEventListener("keydown", event => { if (event.key === "Enter") goHome(); });
+document.querySelectorAll("[data-target]").forEach(link => link.addEventListener("click", () => goTo(link.dataset.target)));
+
+$("heroPlay").addEventListener("click", () => openVideo(currentHeroId()));
+$("heroInfo").addEventListener("click", () => openVideo(currentHeroId(), false));
+$("heroList").addEventListener("click", () => toggleList(currentHeroId()));
+$("heroRandom").addEventListener("click", () => openVideo(randomId()));
+$("heroMute").addEventListener("click", () => {
+    if (!heroClip) return;
+    heroUnmuted = !heroUnmuted;
+    heroClip.muted = !heroUnmuted;
+    updateMuteIcon();
+});
+
+$("closeModal").addEventListener("click", closeVideo);
+$("videoModal").addEventListener("click", event => { if (event.target.id === "videoModal") closeVideo(); });
+$("modalList").addEventListener("click", () => toggleList(currentId));
+$("modalNext").addEventListener("click", () => openVideo(nextFor(currentId)));
+$("modalRandom").addEventListener("click", () => openVideo(randomId(currentId)));
+$("nextCancel").addEventListener("click", cancelNext);
+
+player.addEventListener("timeupdate", () => saveProgress());
+player.addEventListener("pause", () => saveProgress(true));
+player.addEventListener("ended", () => { saveProgress(true); showNext(); });
+player.addEventListener("play", cancelNext);
+
+$("searchInput").addEventListener("input", event => {
+    activeQuery = event.target.value.trim();
+    runSearch();
+    if (activeQuery) window.scrollTo({ top: 0 });
+});
+
+$("categoryBar").addEventListener("click", event => {
+    const button = event.target.closest(".category-chip");
+    if (button) setFilter(button.dataset.filter);
 });
 
 document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closeVideo();
-});
-
-document.getElementById("searchInput").addEventListener("input", event => {
-    activeQuery = event.target.value.trim();
-    runSearch();
-});
-
-document.getElementById("categoryBar").addEventListener("click", event => {
-    const button = event.target.closest(".category-chip");
-    if (!button) return;
-
-    activeFilter = button.dataset.filter;
-
-    document.querySelectorAll(".category-chip").forEach(chip => {
-        chip.classList.toggle("active", chip === button);
-    });
-
-    runSearch();
+    const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+    if (event.key === "Escape") {
+        if (modalOpen()) closeVideo();
+        else if (typing && activeQuery) goHome();
+        return;
+    }
+    if (event.key === "/" && !typing && !modalOpen()) {
+        event.preventDefault();
+        $("searchInput").focus();
+    }
 });
 
 window.addEventListener("scroll", () => {
-    document.getElementById("navbar").classList.toggle("scrolled", window.scrollY > 50);
+    $("navbar").classList.toggle("scrolled", window.scrollY > 40);
+}, { passive: true });
+
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pauseHeroClip(); else resumeHeroClip();
 });
 
-document.querySelectorAll(".slider").forEach(slider => {
-    let isDown = false;
-    let startX = 0;
-    let scrollLeft = 0;
-    let moved = false;
-
-    slider.addEventListener("mousedown", event => {
-        if (event.button !== 0) return;
-        isDown = true;
-        moved = false;
-        startX = event.pageX;
-        scrollLeft = slider.scrollLeft;
-    });
-
-    slider.addEventListener("mousemove", event => {
-        if (!isDown) return;
-        const distance = event.pageX - startX;
-        if (Math.abs(distance) > 5) moved = true;
-        if (moved) slider.scrollLeft = scrollLeft - distance;
-    });
-
-    ["mouseup", "mouseleave"].forEach(type => {
-        slider.addEventListener(type, () => {
-            isDown = false;
-        });
-    });
+window.addEventListener("beforeunload", () => saveProgress(true));
+window.addEventListener("resize", () => {
+    document.querySelectorAll(".slider").forEach(slider => slider.dispatchEvent(new Event("scroll")));
 });
 
+/* ---------- start ---------- */
+$("statTotal").textContent = ALL_IDS.length;
+$("statNew").textContent = NEW_IDS.size;
+$("statCats").textContent = new Set(ALL_IDS.flatMap(id => videos[id].tags)).size;
+
+updateMuteIcon();
+buildHeroDots();
 renderCatalog();
+setHero(0, true);
+setupIntro();
+setupNavHighlight();
+setupHeroVisibility();
 </script>
 
 </body>
